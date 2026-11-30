@@ -2,8 +2,10 @@ package tree;
 
 public class BinarySearchTree {
 	Node root;
+    Node savedDeletedNode;
     int leaves;
     int height;
+    boolean isValid=false; //Automatically set to false until proven true
 	
 	public BinarySearchTree() {
 		this.root=null;
@@ -52,25 +54,28 @@ public class BinarySearchTree {
 	//****** DELETE ***************************
 	public void delete(int key) {
         if(this.root.key == key){
-            deleteRoot(this.root);
+            this.savedDeletedNode = deleteRoot(this.root);
             return;
         }
-		delete(this.root,key); //Deleted this.root = 
+		delete(this.root,key); 
 	}
 	
 	private Node delete(Node current, int value){
+
         if(current.right!=null && value == current.right.key)  {
             if(hasChildren(current.right)){
-                deleteRightChild(current); 
+                this.savedDeletedNode = deleteRightChild(current); 
             } else {
+                this.savedDeletedNode = current.right;
                 current.right = null;
             }
             return current;
        } 
         if(current.left!=null && value == current.left.key){
             if(hasChildren(current.left)){
-                deleteLeftChild(current);
+                savedDeletedNode = deleteLeftChild(current);
             } else {
+                this.savedDeletedNode = current.left;
                 current.left = null;
             }
                 
@@ -84,6 +89,8 @@ public class BinarySearchTree {
 	}
 
     public Node deleteRoot(Node root){
+        Node deletedNode = this.root;
+
        if(hasLeftChild(root)&&hasRightChild(root)){
             Node temp = root.left;
             this.root = this.root.right;
@@ -94,23 +101,29 @@ public class BinarySearchTree {
             this.root = this.root.left;
 
         } else if(!hasLeftChild(root)&&hasRightChild(root)){
-            this.root = this.root.left;
+            this.root = this.root.right;
         } else {
             System.out.print("ERR: TREE IS EMPTY, PLEASE INSERT A NEW ROOT NODE OR EXIT THE PROGRAM");
-            return null;
+            this.root = null;
         }
-       return null;
+
+       return deletedNode;
     }
 	
-    public void deleteLeftChild(Node current) {
+    public Node deleteLeftChild(Node current) {
+        Node deletedNode = current.left;
         
         if(hasLeftChild(current.left)&&hasRightChild(current.left)){
+
             Node temp = current.left.left;    
             current.left = current.left.right;
+
             if(hasChildren(current.left)){
+
                 Node lowestLeftNode = lowestLeftNode(current.left);
                 lowestLeftNode.left = temp;
-                return;
+                return deletedNode;
+                
             }
             current.left.left = temp;
         } else if(hasLeftChild(current.left)&&!hasRightChild(current.left)){
@@ -118,15 +131,20 @@ public class BinarySearchTree {
         } else if(!hasLeftChild(current.left)&&hasRightChild(current.left)){
             current.left = current.left.right;    
         } 
+        return deletedNode;
     }    
-    public void deleteRightChild(Node current) {
+    public Node deleteRightChild(Node current) {
+        Node deletedNode = current.right;
+
         if(hasLeftChild(current.right)&&hasRightChild(current.right)){
+
             Node temp = current.right.left;    
             current.right = current.right.right;
+
             if(hasLeftChild(current.right)){
                 Node lowestLeftNode = lowestLeftNode(current.right);
                 lowestLeftNode.left = temp;
-                return;
+                return deletedNode;
             }
             current.right.left = temp;
         } else if(hasLeftChild(current.right)&&!hasRightChild(current.right)){
@@ -134,11 +152,9 @@ public class BinarySearchTree {
         } else if(!hasLeftChild(current.right)&&hasRightChild(current.right)){
             current.right = current.right.right;    
         }        
+        return deletedNode;
     }
 	
-	public int findMin() {
-        return findMin(this.root);
-	}
 	//****** Find Minimum Key Value ***************************
 	public int findMin(Node node) {
         if(node.left==null){
@@ -175,23 +191,41 @@ public class BinarySearchTree {
     }
     
     //****** Count Leaves ***************************
-    public int getLeaves(){
-        leaves = countLeaves(root);
-        return leaves;
-    }
 	public int countLeaves(Node root) {
+        this.leaves=0;
         if(root.left!=null&&root.right!=null){
-            countLeaves(root.left);
-            countLeaves(root.right);
+            leaves += countLeaves(root.left);
+            leaves += countLeaves(root.right);
         } else {
-            leaves +=1;
+            leaves++;
         }
 		return leaves;
 	}
 	
 	//****** isValidBST ***************************
 	public boolean isValidBST(Node root) {
-		return false;
+        if(!hasChildren(root)){ // Sets base case, automatically sets validity to true
+            return isValid=true;
+        }
+
+        if(hasLeftChild(root)&&this.root.left.key>this.root.key||hasRightChild(root)&&this.root.right.key<this.root.key){
+            isValid = false;
+            System.out.println("TREE IS NOT VALID"); 
+            return isValid;
+        }
+        
+        if(hasLeftChild(root)&&this.root.left.key<this.root.key){
+            isValid = true;
+            System.out.printf("LEFT: %d << ROOT: %d ----> VALID\n", root.left.key, root.key); isValid = true; 
+            isValidBST(root.left);
+        }
+
+        if(hasRightChild(root)&&this.root.right.key>this.root.key){
+            isValid = true;
+            System.out.printf("RIGHT: %d >> ROOT: %d ----> VALID\n", root.right.key, root.key);
+            isValidBST(root.right);
+        }
+		return isValid;
 	}
 	
 	
@@ -199,35 +233,31 @@ public class BinarySearchTree {
 		// Left-Root-Right
 		if(root!=null) {
 			inOrderTraversal(root.left);
-            if(hasChildren(root)&&hasRightChild(root)&&hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: %d\n", root.key, root.left.key, root.right.key);
-            }else if(hasRightChild(root)){
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: %d\n", root.key, root.right.key);
-            }else if(hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: NULL\n", root.key, root.left.key);
-            } else {
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL\n", root.key);
-            }
-			inOrderTraversal(root.right);
+            displayNodeContents(root);
+            inOrderTraversal(root.right);
 		}
 	}
 	
 	public void preOrderTraversal(Node root) {
 		// Root-Left-Right
 		if(root!=null) {
-            if(hasChildren(root)&&hasRightChild(root)&&hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: %d\n", root.key, root.left.key, root.right.key);
-            }else if(hasRightChild(root)){
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: %d\n", root.key, root.right.key);
-            }else if(hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: NULL\n", root.key, root.left.key);
-            } else {
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL\n", root.key);
-            }
+            displayNodeContents(root); 
 			preOrderTraversal(root.left);
 			preOrderTraversal(root.right);
 		}
 	}
+    
+    public void displayNodeContents(Node root){
+        if(hasChildren(root)&&hasRightChild(root)&&hasLeftChild(root)){
+            System.out.printf("VAL: %d LEFT: %d RIGHT: %d\n", root.key, root.left.key, root.right.key);
+        }else if(hasRightChild(root)){
+            System.out.printf("VAL: %d LEFT: NULL RIGHT: %d\n", root.key, root.right.key);
+        }else if(hasLeftChild(root)){
+            System.out.printf("VAL: %d LEFT: %d RIGHT: NULL\n", root.key, root.left.key);
+        } else {
+            System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL\n", root.key);
+        }
+    }
     public Node lowestLeftNode(Node current){
         if(current.left==null){
             return current;
@@ -236,9 +266,11 @@ public class BinarySearchTree {
     }
 
     public boolean hasChildren(Node current){
+
         if(current.right!=null||current.left!=null){
             return true;
         }
+
         return false;
     }
     
@@ -264,7 +296,7 @@ public class BinarySearchTree {
     }
 
     public boolean isEmpty(){
-        if(this.root!=null){
+        if(this.root==null){
             return true;
         }
         return false;
@@ -274,15 +306,7 @@ public class BinarySearchTree {
 		// Left-Right-Root
 		if(root!=null) {
 			postOrderTraversal(root.left);
-            if(hasChildren(root)&&hasRightChild(root)&&hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: %d\n", root.key, root.left.key, root.right.key);
-            }else if(hasRightChild(root)){
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: %d\n", root.key, root.right.key);
-            }else if(hasLeftChild(root)){
-			    System.out.printf("VAL: %d LEFT: %d RIGHT: NULL\n", root.key, root.left.key);
-            } else {
-			    System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL\n", root.key);
-            }
+            displayNodeContents(root); 
 			postOrderTraversal(root.right);
 		}
 	}
