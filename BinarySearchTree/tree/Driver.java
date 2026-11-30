@@ -13,6 +13,7 @@ public class Driver {
     public static void insertProgram(BinarySearchTree tree) {
         boolean exitProgram = false;
         Scanner scanner = new Scanner(System.in);
+        
         int input=0;
 
         if(tree.isEmpty()==true){
@@ -152,6 +153,7 @@ public class Driver {
                 case 3: isValidBST(tree); break;
                 case 4: getLeaves(tree); break;
                 case 5: getMinVal(tree); break;
+                case 6: getHeight(tree); break;
                 case -1: exitProgram=true; break;
             }
 
@@ -166,6 +168,7 @@ public class Driver {
         System.out.println("CHECK IF VALID-------------------------3:  |"); 
         System.out.println("CHECK # LEAVES-------------------------4:  |"); 
         System.out.println("GET MIN VALUE--------------------------5:  |"); 
+        System.out.println("GET HEIGHT-----------------------------6:  |"); 
         System.out.println("<<<---------------Search----------------->>>");
         
     }
@@ -211,6 +214,11 @@ public class Driver {
 
     public static void getMinVal(BinarySearchTree tree) {
         System.out.printf("Minimum Value: %d\n\n",tree.findMin(tree.root));
+    }
+
+    public static void getHeight(BinarySearchTree tree) {
+        System.out.printf("BST Height: %d\n\n",tree.getHeight());
+        
     }
     public static void displayAllTraversalOrders(BinarySearchTree tree) {
         inOrderTraversal(tree);

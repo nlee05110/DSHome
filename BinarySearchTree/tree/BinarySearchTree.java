@@ -5,6 +5,7 @@ public class BinarySearchTree {
     Node savedDeletedNode;
     int leaves;
     int height;
+    int compareVal;
     boolean isValid=false; //Automatically set to false until proven true
 	
 	public BinarySearchTree() {
@@ -113,7 +114,7 @@ public class BinarySearchTree {
     public Node deleteLeftChild(Node current) {
         Node deletedNode = current.left;
         
-        if(hasLeftChild(current.left)&&hasRightChild(current.left)){
+        if(hasBothChildren(current.left)){
 
             Node temp = current.left.left;    
             current.left = current.left.right;
@@ -136,7 +137,7 @@ public class BinarySearchTree {
     public Node deleteRightChild(Node current) {
         Node deletedNode = current.right;
 
-        if(hasLeftChild(current.right)&&hasRightChild(current.right)){
+        if(hasBothChildren(current.right)){
 
             Node temp = current.right.left;    
             current.right = current.right.right;
@@ -171,23 +172,32 @@ public class BinarySearchTree {
 	
 	//****** Height (Count in Nodes) ***************************
 	public int height(Node root) {
+        if(compareVal>height){
+            height=compareVal;
+        }
+        
         if(hasBothChildren(root)){
-            height+=1;
+            compareVal++;
+
             if(hasBothChildren(root.left)&&hasBothChildren(root.right)){
-                height+=1;
                 height(root.left);
                 height(root.right);
             }
             
         }else if(hasLeftChild(root)&&!hasRightChild(root)){
+            compareVal++;
             height(root.left);
-            height+=1;
-        } else if(!hasLeftChild(root)&&hasRightChild(root)){
+            compareVal--;
+
+        } else if(hasLeftChild(root)&&hasRightChild(root)){
+            compareVal++;
             height(root.right);
-            height+=1;
+            compareVal--;
         }
 
-    	return height;
+    
+
+    	return compareVal;
     }
     
     //****** Count Leaves ***************************
