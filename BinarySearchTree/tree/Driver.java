@@ -176,7 +176,7 @@ public class Driver {
     public static void displayMainMenu(){
         System.out.println("<<<-------------Main Menu-------------->>>");
         System.out.println("                                         |");
-        System.out.println("INFO---------------------------------1:  |");
+        System.out.println("SEARCH-------------------------------1:  |");
         System.out.println("SHOW---------------------------------2:  |");
         System.out.println("DELETE-------------------------------3:  |");
         System.out.println("INSERT-------------------------------4:  |");
