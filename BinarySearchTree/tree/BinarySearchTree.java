@@ -5,8 +5,8 @@ public class BinarySearchTree {
     Node savedDeletedNode;
     int leaves;
     int height;
-    int compareVal;
-    boolean isValid=false; //Automatically set to false until proven true
+    int compareVal=1; //Used in the height() method to get the height of the tree.
+    boolean isValid=false; //Automatically set to false until proven true.
 	
 	public BinarySearchTree() {
 		this.root=null;
@@ -92,7 +92,7 @@ public class BinarySearchTree {
     public Node deleteRoot(Node root){
         Node deletedNode = this.root;
 
-       if(hasLeftChild(root)&&hasRightChild(root)){
+       if(hasBothChildren(root)){
             Node temp = root.left;
             this.root = this.root.right;
             Node lowestLeftNode = lowestLeftNode(root.right); 
@@ -166,38 +166,20 @@ public class BinarySearchTree {
 	}
 
     public int getHeight(){
-        height(this.root);
-        return height;
+        return height(this.root);
     }
 	
 	//****** Height (Count in Nodes) ***************************
 	public int height(Node root) {
-        if(compareVal>height){
-            height=compareVal;
-        }
-        
-        if(hasBothChildren(root)){
-            compareVal++;
+        if(root==null) return compareVal;
+        if(compareVal>height) height = compareVal;
 
-            if(hasBothChildren(root.left)&&hasBothChildren(root.right)){
-                height(root.left);
-                height(root.right);
-            }
-            
-        }else if(hasLeftChild(root)&&!hasRightChild(root)){
-            compareVal++;
-            height(root.left);
-            compareVal--;
+        compareVal++;
+        height(root.left);
+        height(root.right);
+        compareVal--;
 
-        } else if(hasLeftChild(root)&&hasRightChild(root)){
-            compareVal++;
-            height(root.right);
-            compareVal--;
-        }
-
-    
-
-    	return compareVal;
+    	return height;
     }
     
     //****** Count Leaves ***************************

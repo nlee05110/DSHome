@@ -28,6 +28,7 @@ public class Driver {
             input = scanner.nextInt();
 
             if(input==-1){
+                System.out.println();
                 exitProgram = true;
 
             } else if(tree.search(input)!=null){
@@ -61,7 +62,7 @@ public class Driver {
                 case 1: searchProgram(tree); break;
                 case 2: displayAllTraversalOrders(tree); break;
                 case 3: deleteProgram(tree); break;
-                case 4: insertProgram(tree); break;
+                case 4: insertProgram(tree);displayMainMenu(); break;
                 case -1: exitProgram=true; scanner.close(); break;
             }
         }
@@ -83,7 +84,7 @@ public class Driver {
                 case 0: deleteMenu(); break;
                 case 1: deleteVal(tree); break;
                 case 2: undoDelete(tree); break;
-                case -1: exitProgram=true; break;
+                case -1: exitProgram=true; displayMainMenu(); break;
             }
         }
     }
@@ -154,7 +155,7 @@ public class Driver {
                 case 4: getLeaves(tree); break;
                 case 5: getMinVal(tree); break;
                 case 6: getHeight(tree); break;
-                case -1: exitProgram=true; break;
+                case -1: exitProgram=true; displayMainMenu(); break;
             }
 
             
