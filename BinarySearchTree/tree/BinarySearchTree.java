@@ -5,7 +5,7 @@ public class BinarySearchTree {
     Node savedDeletedNode;
     int leaves;
     int height;
-    int compareVal=1; //Used in the height() method to get the height of the tree.
+    int compareVal=0; //Used in the height() method to get the height of the tree.
     boolean isValid=false; //Automatically set to false until proven true.
 	
 	public BinarySearchTree() {
@@ -88,7 +88,8 @@ public class BinarySearchTree {
         }
 		return null;
 	}
-
+    
+    //If value selected is the ROOT of the tree, current root is deleted and a new root is initialized. 
     public Node deleteRoot(Node root){
         Node deletedNode = this.root;
 
@@ -110,7 +111,8 @@ public class BinarySearchTree {
 
        return deletedNode;
     }
-	
+    
+    //If value selected is the left child of current root, delete root.left by referencing root.left to root.left.left
     public Node deleteLeftChild(Node current) {
         Node deletedNode = current.left;
         
@@ -134,6 +136,8 @@ public class BinarySearchTree {
         } 
         return deletedNode;
     }    
+
+    //If value selectged is the right child of current root, delete root.right by referencing root.right.right;
     public Node deleteRightChild(Node current) {
         Node deletedNode = current.right;
 
@@ -158,6 +162,8 @@ public class BinarySearchTree {
 	
 	//****** Find Minimum Key Value ***************************
 	public int findMin(Node node) {
+        if(node==null) return -1;
+
         if(node.left==null){
             return node.key;
         } else {
@@ -172,30 +178,53 @@ public class BinarySearchTree {
 	//****** Height (Count in Nodes) ***************************
 	public int height(Node root) {
         if(root==null) return compareVal;
-        if(compareVal>height) height = compareVal;
 
+        //Highest value of compareVal is copied into the height instance variable
+        if(compareVal>height) height = compareVal;
+        
+        //compareVal increases until the end of the tree
         compareVal++;
+
         height(root.left);
         height(root.right);
+
+        //Decreases value as the recursive navigation decrements
         compareVal--;
 
     	return height;
     }
+
+    public int getLeaves(){
+        leaves=0;
+        return countLeaves(root); 
+        
+    }
     
     //****** Count Leaves ***************************
 	public int countLeaves(Node root) {
-        this.leaves=0;
-        if(root.left!=null&&root.right!=null){
-            leaves += countLeaves(root.left);
-            leaves += countLeaves(root.right);
-        } else {
+        if(root==null) return leaves=0;
+        
+        if(hasLeftChild(root)){
+            countLeaves(root.left);
+        }
+
+        if(hasRightChild(root)){
+            countLeaves(root.right); 
+        }
+
+        if(hasNoChildren(root)){
             leaves++;
         }
+
+    
+        
 		return leaves;
 	}
 	
 	//****** isValidBST ***************************
 	public boolean isValidBST(Node root) {
+        if(root==null) return isValid=false; //Sets the tree to a false BST since there is no root node.
+
         if(!hasChildren(root)){ // Sets base case, automatically sets validity to true
             return isValid=true;
         }
@@ -238,7 +267,8 @@ public class BinarySearchTree {
 			preOrderTraversal(root.right);
 		}
 	}
-    
+   
+    //Displays contents of a node when method is implemented
     public void displayNodeContents(Node root){
         if(hasChildren(root)&&hasRightChild(root)&&hasLeftChild(root)){
             System.out.printf("VAL: %d LEFT: %d RIGHT: %d\n", root.key, root.left.key, root.right.key);
@@ -247,9 +277,11 @@ public class BinarySearchTree {
         }else if(hasLeftChild(root)){
             System.out.printf("VAL: %d LEFT: %d RIGHT: NULL\n", root.key, root.left.key);
         } else {
-            System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL\n", root.key);
+            System.out.printf("VAL: %d LEFT: NULL RIGHT: NULL ----> LEAF\n", root.key);
         }
     }
+
+    //Finds the minimum value of BST, or sub-BST
     public Node lowestLeftNode(Node current){
         if(current.left==null){
             return current;
@@ -257,6 +289,7 @@ public class BinarySearchTree {
         return lowestLeftNode(current.left);
     }
 
+    //Checks if current node has any child nodes
     public boolean hasChildren(Node current){
 
         if(current.right!=null||current.left!=null){
@@ -265,7 +298,8 @@ public class BinarySearchTree {
 
         return false;
     }
-    
+   
+    //Checks if current node has a left child
     public boolean hasLeftChild(Node current){
         if(current.left!=null){
             return true;
@@ -273,6 +307,7 @@ public class BinarySearchTree {
         return false;
     }
 
+    //Checks if current node has a right child
     public boolean hasRightChild(Node current){
         if(current.right!=null){
             return true;
@@ -280,6 +315,7 @@ public class BinarySearchTree {
         return false;
     }
 
+    //Confirms if current node has both child nodes
     public boolean hasBothChildren(Node current){
         if(hasLeftChild(current)&&hasRightChild(root)){
             return true;
@@ -287,6 +323,14 @@ public class BinarySearchTree {
         return false;
     }
 
+    public boolean hasNoChildren(Node current){
+        if(current.left==null&&current.right==null){
+            return true;
+        }
+        return false;
+    }
+
+    //Checks if there are any nodes in the tree
     public boolean isEmpty(){
         if(this.root==null){
             return true;
